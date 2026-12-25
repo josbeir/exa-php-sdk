@@ -1,0 +1,9 @@
+{
+  "id": "run",
+  "status": "completed",
+  "costDollars": {
+    "total": 0.0556,
+    "agentCompute": 0.0469,
+    "browse": 0.0087
+  }
+}
