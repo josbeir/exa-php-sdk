@@ -13,6 +13,12 @@ use Exa\Transport\Cancellation;
 use Exa\Transport\PsrStreamingTransport;
 use Exa\Transport\RequestContext;
 use Exa\Transport\RequestOptions;
+use Exa\Websets\CreateWebset;
+use Exa\Websets\Entity;
+use Exa\Websets\EntityType;
+use Exa\Websets\Imports\CreateImport;
+use Exa\Websets\Source;
+use Exa\Websets\SourceType;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -59,6 +65,7 @@ final class LoopbackTest extends TestCase
 
             $client = new Exa('key', new ClientOptions(baseUrl: 'http://' . $address));
             self::assertSame('https://example.test/loopback', $client->search('query')->results[0]->url ?? null);
+            $this->checkWebsets($client);
             $httpClient = new Psr18Client()->withOptions(['buffer' => false, 'max_redirects' => 0]);
             $client = new Exa('key', new ClientOptions(baseUrl: 'http://'
             . $address, streamingTransport: new PsrStreamingTransport(
@@ -114,5 +121,15 @@ final class LoopbackTest extends TestCase
         } finally {
             restore_error_handler();
         }
+    }
+
+    private function checkWebsets(Exa $client): void
+    {
+        $sets = $client->websets;
+        $import = $sets->imports->create(new CreateImport(new Entity(EntityType::Company), size: 25, count: 1));
+        $completed = $sets->imports->waitUntilCompleted($import->id, timeoutMs: 2000);
+        $set = $sets->create(new CreateWebset(import: [new Source($completed->id, SourceType::Import)]));
+        self::assertSame('idle', $sets->waitUntilIdle($set->id, timeoutMs: 2000)->status);
+        self::assertSame('b', $sets->items->getAll($set->id)[1]->id ?? null);
     }
 }
