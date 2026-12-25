@@ -91,3 +91,29 @@ Automatic upload uses the configured HTTP client to PUT the bytes to the signed 
 For manual upload, supply size in bytes and count on CreateImport and omit the CSV bytes. Upload to the returned uploadUrl before uploadValidUntil. Creation returns the registration state. Polling checks every two seconds for up to 30 minutes and throws an ExaException for failed or canceled imports.
 
 Use get, update and delete with an import ID or iterate over imports with listAll.
+
+## Schedule recurring searches
+
+Use a Webset monitor to keep the collection up to date. This example appends five matching entities on Monday mornings in Brussels.
+
+```php
+<?php
+
+use Exa\Websets\Monitors\Cadence;
+use Exa\Websets\Monitors\CreateMonitor;
+use Exa\Websets\Monitors\SearchBehavior;
+use Exa\Websets\Searches\Behavior;
+
+$monitors = $exa->websets->monitors;
+$monitor = $monitors->create(new CreateMonitor(
+    websetId: $set->id,
+    cadence: new Cadence('0 9 * * 1', 'Europe/Brussels'),
+    behavior: new SearchBehavior(Behavior::Append, 5, query: 'New AI startups in Belgium'),
+));
+
+foreach ($monitors->runs->list($monitor->id)->data as $run) {
+    echo $run->id, ' ', $run->status, PHP_EOL;
+}
+```
+
+Filter schedules with MonitorPageOptions and websetId. Pass the monitor ID and run ID to runs->get() for one execution. Disable a schedule with UpdateMonitor and MonitorStatus::Disabled or remove it with delete().

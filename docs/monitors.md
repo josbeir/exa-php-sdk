@@ -5,6 +5,7 @@
 | New pages matching a recurring search | Search Monitors via `$exa->monitors` |
 | Changes to pages whose URLs you already have | URL Monitors via `$exa->monitors` |
 | Changes to named fields for known organizations | Agent Monitors via `$exa->agent->monitors` (beta) |
+| New entities for an existing collection | [Webset Monitors](websets.md#schedule-recurring-searches) via `$exa->websets->monitors` |
 
 ## Schedule a search and receive a webhook
 

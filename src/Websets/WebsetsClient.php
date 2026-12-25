@@ -14,6 +14,7 @@ use Exa\Transport\RequestOptions;
 use Exa\Websets\Enrichments\EnrichmentsClient;
 use Exa\Websets\Imports\ImportsClient;
 use Exa\Websets\Items\ItemsClient;
+use Exa\Websets\Monitors\MonitorsClient;
 use Exa\Websets\Searches\SearchesClient;
 use Generator;
 
@@ -43,6 +44,11 @@ class WebsetsClient
     public readonly ImportsClient $imports;
 
     /**
+     * Manage Webset monitors.
+     */
+    public readonly MonitorsClient $monitors;
+
+    /**
      * @internal
      */
     public function __construct(
@@ -53,6 +59,7 @@ class WebsetsClient
         $this->items = new ItemsClient($api);
         $this->enrichments = new EnrichmentsClient($api);
         $this->imports = new ImportsClient($api, $poller);
+        $this->monitors = new MonitorsClient($api);
     }
 
     public function create(CreateWebset $params, ?RequestOptions $options = null): Webset
