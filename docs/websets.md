@@ -60,3 +60,34 @@ foreach ($sets->items->listAll($set->id, $page) as $item) {
 ```
 
 Pass the Webset ID followed by the resource ID to retrieve or cancel a search, retrieve or delete an item, or retrieve, update, cancel or delete an enrichment. Use the search response’s costDollars property to inspect charges when available.
+
+## Import a CSV
+
+Provide the original bytes with a header and at least one nonblank data line. The SDK counts nonblank lines after the header, so keep each record on one line. The upload limit is 50 MiB.
+
+```php
+<?php
+
+use Exa\Websets\Entity;
+use Exa\Websets\EntityType;
+use Exa\Websets\Imports\CreateImport;
+use Exa\Websets\Source;
+use Exa\Websets\SourceType;
+use Exa\Websets\CreateWebset;
+
+$imports = $exa->websets->imports;
+$registration = $imports->create(
+    new CreateImport(new Entity(EntityType::Company), title: 'Companies'),
+    csv: "url\nhttps://example.com\n",
+);
+$import = $imports->waitUntilCompleted($registration->id);
+$set = $exa->websets->create(new CreateWebset(
+    import: [new Source($import->id, SourceType::Import)],
+));
+```
+
+Automatic upload uses the configured HTTP client to PUT the bytes to the signed HTTPS URL. Exa credentials and request overrides apply only to registration. If your HTTP client adds its own credentials, scope those to the intended host. Treat upload URLs as secrets.
+
+For manual upload, supply size in bytes and count on CreateImport and omit the CSV bytes. Upload to the returned uploadUrl before uploadValidUntil. Creation returns the registration state. Polling checks every two seconds for up to 30 minutes and throws an ExaException for failed or canceled imports.
+
+Use get, update and delete with an import ID or iterate over imports with listAll.

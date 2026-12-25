@@ -7,6 +7,7 @@ namespace Exa\Internal;
 use Closure;
 use Exa\ClientOptions;
 use Exa\Exception\ExaException;
+use Exa\Exception\ProtocolException;
 use Exa\Exception\TransportException;
 use Exa\Transport\RequestContext;
 use Exa\Transport\RequestOptions;
@@ -154,6 +155,50 @@ final class Api
         } catch (ClientExceptionInterface $clientException) {
             $context->check();
             throw new TransportException('Could not send the Exa request.', previous: $clientException);
+        }
+    }
+
+    /**
+     * Upload unchanged bytes to a signed URL without Exa authentication or request overrides.
+     */
+    public function uploadCsv(
+        #[SensitiveParameter]
+        string $url,
+        #[SensitiveParameter]
+        string $bytes,
+        ?RequestOptions $options,
+    ): void {
+        $parts = parse_url($url);
+        if (
+            !is_array($parts)
+            || ($parts['scheme'] ?? null) !== 'https'
+            || !array_key_exists('host', $parts)
+            || array_key_exists('user', $parts)
+            || array_key_exists('fragment', $parts)
+        ) {
+            throw new ProtocolException('Expected an HTTPS upload URL.');
+        }
+
+        $context = $this->context($options);
+        $context->check();
+
+        $request = $this->requestFactory
+            ->createRequest('PUT', $url)
+            ->withBody($this->streamFactory->createStream($bytes));
+        $this->httpClient ??= TransportDiscovery::client();
+        try {
+            $context->check();
+            $response = $this->httpClient->sendRequest($request);
+        } catch (ClientExceptionInterface) {
+            $context->check();
+            // The original exception may include the signed URL.
+            throw new TransportException('Could not send the CSV upload.');
+        }
+        $response->getBody()->close();
+        $context->check();
+        $status = $response->getStatusCode();
+        if ($status < 200 || $status >= 300) {
+            throw new ExaException('CSV upload failed with HTTP status ' . $status . '.', $status);
         }
     }
 
