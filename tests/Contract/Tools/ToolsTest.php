@@ -14,6 +14,47 @@ use stdClass;
 
 final class ToolsTest extends TestCase
 {
+    public function testContentsToolFormatsPartialFailuresAlongsideSuccessfulPages(): void
+    {
+        $response = file_get_contents(__DIR__ . '/../../Fixture/Contents/partial-failure.json');
+        self::assertIsString($response);
+        $http = new QueueClient()->enqueue($response);
+        $exa = new Exa('key', new ClientOptions(httpClient: $http, warnings: false));
+        $tool = $exa->openai->responses->getContents();
+
+        $text = $tool->run(['urls' => [
+            'https://example.test/ok',
+            'https://example.test/gone',
+            'https://example.test/slow',
+        ]]);
+
+        self::assertStringContainsString('Text: Readable page', $text);
+        self::assertStringContainsString('Error fetching https://example.test/gone: CRAWL_HTTP_410.', $text);
+        self::assertStringContainsString('Search for another URL or source.', $text);
+        self::assertStringContainsString('Error fetching https://example.test/slow: CRAWL_TIMEOUT.', $text);
+        self::assertStringContainsString('Retry once or use another source.', $text);
+        self::assertStringNotContainsString('Error fetching https://example.test/ok', $text);
+    }
+
+    public function testContentsToolFormatsAnAllErrorResponseWithoutResults(): void
+    {
+        $response = file_get_contents(__DIR__ . '/../../Fixture/Contents/fetch-errors.json');
+        self::assertIsString($response);
+        $http = new QueueClient()->enqueue($response);
+        $exa = new Exa('key', new ClientOptions(httpClient: $http, warnings: false));
+
+        $text = $exa->anthropic->getContents()->run(['urls' => [
+            'https://example.test/down',
+            'https://example.test/future',
+        ]]);
+
+        self::assertStringStartsWith('Error fetching https://example.test/down: HTTP 503.', $text);
+        self::assertStringContainsString('The site returned a server error.', $text);
+        self::assertStringContainsString("Error fetching https://example.test/future: FUTURE_ERROR\n", $text);
+        self::assertStringEndsWith('Error fetching https://example.test/unknown: UNKNOWN_ERROR', $text);
+        self::assertStringNotContainsString('No contents found.', $text);
+    }
+
     public function testNeutralToolAndSearchDefaults(): void
     {
         $response = file_get_contents(__DIR__ . '/../../Fixture/Search/result.json');

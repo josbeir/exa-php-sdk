@@ -31,6 +31,8 @@ foreach ($response->results as $page) {
 
 Options can be combined in one `ContentsOptions`. If you have search results already, reuse the sources as input, for example `$exa->getContents($search->results, new ContentsOptions(summary: true))`.
 
+When supplying a summary schema, express a nullable field with `anyOf`, for example `{"anyOf":[{"type":"string"},{"type":"null"}]}`. The SDK sends the schema you supply. [Contents API reference](https://exa.ai/docs/reference/get-contents)
+
 ## Check for partial failures
 
 A successful response can include pages that could not be fetched. Read `$response->results` for the pages Exa extracted and `$response->statuses` for per-URL outcomes.

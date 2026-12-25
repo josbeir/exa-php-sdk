@@ -49,6 +49,8 @@ For Chat Completions, pass the assistant message and append the returned `tool` 
 
 For a custom runner, call `execute()` to access the typed `SearchResponse`. Call `run()` to format the result for a model. `run()` turns execution exceptions into error text.
 
+The Contents tool includes failed URLs and their error codes alongside any pages it could read. The model also gets guidance for common errors, such as retrying a timeout once or finding another source when a page requires a login. Use `execute()` to inspect the [per-URL statuses](contents.md#check-for-partial-failures) in your own code.
+
 ```php
 <?php
 
