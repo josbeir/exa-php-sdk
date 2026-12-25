@@ -24,6 +24,7 @@ use Exa\Websets\Source;
 use Exa\Websets\SourceType;
 use Exa\Websets\UpdateWebset;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
@@ -134,5 +135,21 @@ final class WebsetsTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         new CreateWebset(new CreateSearch('q', 1, metadata: new stdClass()));
+    }
+
+    /**
+     * @return list<array{int, int|null}>
+     */
+    public static function invalidPollingSettings(): array
+    {
+        return [[0, null], [-1, 100], [100, 0], [100, -1]];
+    }
+
+    #[DataProvider('invalidPollingSettings')]
+    public function testInvalidPollingSettingsFailBeforeFetching(int $intervalMs, ?int $timeoutMs): void
+    {
+        $sets = new Exa('key', new ClientOptions(httpClient: new QueueClient()))->websets;
+        $this->expectException(InvalidArgumentException::class);
+        $sets->waitUntilIdle('set', intervalMs: $intervalMs, timeoutMs: $timeoutMs);
     }
 }

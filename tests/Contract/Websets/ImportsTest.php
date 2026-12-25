@@ -9,6 +9,7 @@ use Exa\Exa;
 use Exa\Exception\CancelledException;
 use Exa\Exception\ExaException;
 use Exa\Exception\ProtocolException;
+use Exa\Exception\TransportException;
 use Exa\Tests\Support\QueueClient;
 use Exa\Transport\Cancellation;
 use Exa\Transport\RequestOptions;
@@ -20,6 +21,10 @@ use Exa\Websets\Imports\UpdateImport;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpClient\Exception\TransportException as SymfonyException;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Psr18Client;
+use Symfony\Component\HttpClient\Response\MockResponse;
 
 final class ImportsTest extends TestCase
 {
@@ -136,6 +141,26 @@ final class ImportsTest extends TestCase
         $this->expectExceptionCode(403);
         $this->expectExceptionMessageMatches('/^CSV upload failed with HTTP status 403\.$/');
         $imports->create(new CreateImport(new Entity(EntityType::Company), 'Test'), csv: "url\nexample.test");
+    }
+
+    public function testUploadTransportFailureDoesNotExposeTheSignedUrl(): void
+    {
+        $client = new MockHttpClient([
+            new MockResponse(self::CREATED),
+            static function (string $method, string $url): never {
+                self::assertSame('PUT', $method);
+                self::assertStringContainsString('sig=', $url);
+                throw new SymfonyException('Failed to connect to ' . $url);
+            },
+        ]);
+        $imports = new Exa('key', new ClientOptions(httpClient: new Psr18Client($client)))->websets->imports;
+        try {
+            $imports->create(new CreateImport(new Entity(EntityType::Company), 'Test'), csv: "url\nexample.test");
+            self::fail('Expected a failed CSV upload.');
+        } catch (TransportException $transportException) {
+            self::assertSame('Could not send the CSV upload.', $transportException->getMessage());
+            self::assertNull($transportException->getPrevious());
+        }
     }
 
     public function testInvalidUploadTarget(): void
