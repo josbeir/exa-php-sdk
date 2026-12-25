@@ -10,14 +10,14 @@ use SensitiveParameter;
 use stdClass;
 
 /**
- * A scheduled Search Monitor.
+ * A scheduled Search or URL Monitor.
  */
 readonly class Monitor implements JsonSerializable
 {
     /**
-     * Represent a Search Monitor and its current configuration.
+     * Represent a monitor and its current configuration.
      *
-     * @param string $id Search Monitor identifier.
+     * @param string $id Monitor identifier.
      * @param string $status Current state returned by Exa.
      * @param string|null $name Display name, when set.
      * @param stdClass|null $search Saved search configuration.
@@ -26,6 +26,11 @@ readonly class Monitor implements JsonSerializable
      * @param string|null $webhookSecret Secret for verifying webhook signatures, when returned.
      * @param string|null $nextRunAt Scheduled time of the next run.
      * @param stdClass $raw Original response object retained for serialization.
+     * @param string|null $type Monitor type returned by Exa. Older Search Monitor responses may omit it.
+     * @param string|null $url The page checked by a single-URL monitor, when returned.
+     * @param list<string>|null $urls Pages checked by a URL Monitor, when returned as a list.
+     * @param string|null $instructions Criteria for reporting changes to a URL Monitor's pages.
+     * @param stdClass|null $outputSchema Optional schema for the monitor's output.
      */
     public function __construct(
         public string $id,
@@ -38,6 +43,11 @@ readonly class Monitor implements JsonSerializable
         public ?string $webhookSecret,
         public ?string $nextRunAt,
         private stdClass $raw,
+        public ?string $type = null,
+        public ?string $url = null,
+        public ?array $urls = null,
+        public ?string $instructions = null,
+        public ?stdClass $outputSchema = null,
     ) {}
 
     /**
@@ -58,6 +68,11 @@ readonly class Monitor implements JsonSerializable
             Wire::string($value->webhookSecret ?? null),
             Wire::string($value->nextRunAt ?? null),
             $value,
+            Wire::string($value->type ?? null),
+            Wire::string($value->url ?? null),
+            is_array($value->urls ?? null) ? Wire::strings($value->urls) : null,
+            Wire::string($value->instructions ?? null),
+            Wire::object($value->outputSchema ?? null),
         );
     }
 

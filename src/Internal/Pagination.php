@@ -25,11 +25,12 @@ final class Pagination
      * @template T
      * @param stdClass $response Decoded page envelope from Exa.
      * @param Closure(stdClass): T $map Hydrator for one item in the page.
+     * @param string $itemsField Key holding the items in the API response.
      * @return Page<T>
      */
-    public static function page(stdClass $response, Closure $map): Page
+    public static function page(stdClass $response, Closure $map, string $itemsField = 'data'): Page
     {
-        $data = Wire::requiredObjects($response->data ?? null, 'data');
+        $data = Wire::requiredObjects(get_object_vars($response)[$itemsField] ?? null, $itemsField);
         /**
          * @var mixed $hasMore
          */

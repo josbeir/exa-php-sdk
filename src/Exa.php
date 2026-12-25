@@ -42,7 +42,7 @@ class Exa
     public readonly AgentClient $agent;
 
     /**
-     * Access scheduled Search Monitors and their runs.
+     * Access scheduled Search and URL Monitors and their runs.
      */
     public readonly MonitorsClient $monitors;
 

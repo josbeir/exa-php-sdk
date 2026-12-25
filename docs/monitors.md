@@ -3,6 +3,7 @@
 | What you want to track | Use |
 | --- | --- |
 | New pages matching a recurring search | Search Monitors via `$exa->monitors` |
+| Changes to pages whose URLs you already have | URL Monitors via `$exa->monitors` |
 | Changes to named fields for known organizations | Agent Monitors via `$exa->agent->monitors` (beta) |
 
 ## Schedule a search and receive a webhook
@@ -44,6 +45,61 @@ $monitor = $monitors->update($monitor->id, new UpdateMonitor(trigger: null));
 ```
 
 The [Update a monitor reference](https://exa.ai/docs/reference/monitors/update-a-monitor) lists the fields you can update and their accepted values.
+
+## Watch web pages for changes
+
+Use a URL Monitor to track pages such as pricing tables or release notes. The first successful check records a baseline. Later checks compare against the previous copy and report changes to your webhook. Add instructions to report only the changes you care about.
+
+```php
+<?php
+
+use Exa\Monitors\CreateUrlMonitor;
+use Exa\Monitors\Trigger;
+use Exa\Monitors\Webhook;
+
+$monitors = $exa->monitors;
+$monitor = $monitors->createUrl(new CreateUrlMonitor(
+    webhook: new Webhook('https://example.com/exa/webhook'),
+    url: 'https://example.com/pricing',
+    instructions: 'Report changes to prices or included features.',
+    trigger: new Trigger('1d'),
+));
+```
+
+Use `urls` to watch up to 100 unique pages in one monitor. Save the monitor ID and store the returned `webhookSecret` securely. Call `updateUrl($monitor->id, new UpdateUrlMonitor(...))` to change the pages, schedule, or instructions. Pass `instructions: null` to clear the filter. Changing or clearing instructions starts a new baseline. [Exa URL Monitors](https://exa.ai/docs/monitors/url-monitors)
+
+To list URL Monitors, pass `new MonitorPageOptions(MonitorListType::Url)` to `list()`, `listAll()`, or `getAll()`. Use `MonitorListType::All` to include Search Monitors as well. Exa lists Search Monitors by default.
+
+### Read the page checks
+
+Use the run ID from the webhook or `$monitors->runs->list($monitor->id)`. A completed run can include individual page failures. Read `urlResults` to see which pages changed and which checks failed.
+
+```php
+<?php
+
+use Exa\Monitors\UrlRunOptions;
+
+$run = $monitors->runs->getUrl($monitor->id, $runId, new UrlRunOptions(limit: 25));
+$page = $run->urlResults;
+
+foreach ($page?->data ?? [] as $check) {
+    if ($check->hasChange) {
+        echo $check->url, PHP_EOL, $check->diff, PHP_EOL;
+    } elseif ($check->error !== null) {
+        echo $check->url, ' ', $check->error->tag ?? 'Unknown error', PHP_EOL;
+    }
+}
+
+if ($page !== null && $page->hasMore) {
+    $nextRun = $monitors->runs->getUrl(
+        $monitor->id,
+        $runId,
+        new UrlRunOptions(cursor: $page->nextCursor, limit: 25),
+    );
+}
+```
+
+Set `hasChange: true` to read only changed pages, or `hasChange: false` for unchanged and failed pages. Keep the same filter when you pass a continuation cursor. For a changed page, read `content` for the summary and `diff` for the text changes. [URL Monitor results and pagination](https://exa.ai/docs/monitors/url-monitors#read-the-results)
 
 ## Track fields for known entities
 

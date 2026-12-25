@@ -1,0 +1,8 @@
+{
+  "data": [
+    { "id": "monitor/search", "status": "active", "search": { "query": "energy policy" } },
+    { "id": "monitor/url", "type": "url", "status": "active", "urls": ["https://example.test/pricing"] }
+  ],
+  "hasMore": true,
+  "nextCursor": "monitors next"
+}

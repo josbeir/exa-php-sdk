@@ -1,0 +1,21 @@
+{
+  "id": "run/one",
+  "monitorId": "monitor/url",
+  "type": "url",
+  "status": "completed",
+  "output": {
+    "results": [
+      {
+        "url": "https://example.test/pricing",
+        "statusCode": null,
+        "fetchedAt": "2026-12-20T08:00:00Z",
+        "previousFetchedAt": "2026-12-19T08:00:00Z",
+        "hasChange": true,
+        "content": { "price": 80 },
+        "diff": "--- previous\n+++ current\n-$90\n+$80"
+      }
+    ],
+    "hasMore": true,
+    "nextCursor": "run next"
+  }
+}

@@ -20,7 +20,7 @@ Search the web, retrieve page contents, and get answers with citations from PHP 
 
 - Search with filters, highlights, and structured output, or extract text and summaries from known URLs. [Search](https://josbeir.github.io/exa-php-sdk/search.html) · [Contents](https://josbeir.github.io/exa-php-sdk/contents.html)
 - Get answers with citations, stream Search and Answer responses, and follow live Agent events. [Answer](https://josbeir.github.io/exa-php-sdk/answer.html) · [Streaming](https://josbeir.github.io/exa-php-sdk/streaming.html)
-- Run research with Exa Agent, schedule recurring searches, and track entity changes with beta Agent Monitors. [Agent](https://josbeir.github.io/exa-php-sdk/agent.html) · [Monitors](https://josbeir.github.io/exa-php-sdk/monitors.html)
+- Run research with Exa Agent. Schedule recurring searches, watch pages for changes, or track entity changes with beta Agent Monitors. [Agent](https://josbeir.github.io/exa-php-sdk/agent.html) · [Monitors](https://josbeir.github.io/exa-php-sdk/monitors.html)
 - Use Exa tools with OpenAI Chat Completions, OpenAI Responses, and Anthropic Messages. [Tool helpers](https://josbeir.github.io/exa-php-sdk/tools.html)
 - Supply a custom PSR-18 HTTP client, configure deadlines and cancellation, and iterate through results one page at a time. [Transport](https://josbeir.github.io/exa-php-sdk/transport.html)
 - Run concurrent requests with AMPHP or Swoole using a runtime-aware HTTP client or streaming adapter. [Async I/O](https://josbeir.github.io/exa-php-sdk/async.html)
