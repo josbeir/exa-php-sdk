@@ -127,4 +127,29 @@ final class EventsTest extends TestCase
         self::assertSame(503, $attempts[0]->responseStatusCode ?? null);
         self::assertSame(false, $attempts[0]->successful ?? null);
     }
+
+    public function testDeliveryAttemptsDistinguishPendingAndSuccessfulDeliveries(): void
+    {
+        $http = new QueueClient()->enqueue('{"data":[
+            {"id":"pending","attempt":null,"successful":null,"responseStatusCode":null},
+            {
+                "id":"sent","webhookId":"h","eventId":"e","eventType":"webset.idle",
+                "url":"https://example.test/events","attemptedAt":"2026-01-01T10:00:00Z",
+                "attempt":1,"successful":true,"responseStatusCode":204,
+                "responseBody":null,"responseHeaders":{"requestId":"delivery-1"}
+            }
+        ],"hasMore":false}');
+        $hooks = new Exa('key', new ClientOptions(httpClient: $http))->websets->webhooks;
+        $attempts = $hooks->listAttempts('h')->data;
+        self::assertCount(2, $attempts);
+        self::assertNull($attempts[0]->attempt);
+        self::assertNull($attempts[0]->successful);
+        self::assertNull($attempts[0]->responseStatusCode);
+        self::assertSame('e', $attempts[1]->eventId);
+        self::assertSame('webset.idle', $attempts[1]->eventType);
+        self::assertSame('delivery-1', $attempts[1]->responseHeaders->requestId ?? null);
+        self::assertSame(1, $attempts[1]->attempt);
+        self::assertTrue($attempts[1]->successful);
+        self::assertSame(204, $attempts[1]->responseStatusCode);
+    }
 }
