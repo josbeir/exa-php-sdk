@@ -1,6 +1,6 @@
 # Build Websets
 
-A Webset collects matching entities over time. Use the [quickstart](quickstart.md) to create the Exa client. Preview how Exa interprets a query, then start a search and wait for the collection to become idle.
+A Webset collects matching entities over time. Use the [quickstart](quickstart.md) to create the Exa client. [Preview how Exa interprets a query](https://exa.ai/docs/websets/api/websets/preview-a-webset), then [create a Webset](https://exa.ai/docs/websets/api/websets/create-a-webset) and wait for it to become idle.
 
 ```php
 <?php
@@ -29,11 +29,11 @@ Polling checks every second and has no overall deadline by default. Pass an inte
 
 Use `list()` for one page, `listAll()` for a lazy iterator and `getAll()` to collect all pages. Pass `new UpdateWebset(metadata: null)` to `update()` to clear metadata. Use `cancel()` to stop work or `delete()` to remove the collection. All accept the Webset ID as their first argument for single-resource operations.
 
-For priority, pass `options: new RequestOptions(headers: ['x-exa-websets-priority' => 'high'])` to creation calls. See the [official Websets client](https://github.com/exa-labs/exa-js/tree/v2.31.0/src/websets) for related examples and schemas.
+For priority, pass `options: new RequestOptions(headers: ['x-exa-websets-priority' => 'high'])` to creation calls.
 
 ## Add a search and enrich its results
 
-Use the ID of an existing Webset. Choose append to add matches or override to replace them. The initial search inside a new Webset omits behavior and search-level metadata.
+When you [add a search](https://exa.ai/docs/websets/api/websets/searches/create-a-search) to an existing Webset, choose `Behavior::Append` to add matches or `Behavior::Override` to replace them. The initial search inside a new Webset omits behavior and search-level metadata.
 
 ```php
 <?php
@@ -59,11 +59,13 @@ foreach ($sets->items->listAll($set->id, $page) as $item) {
 }
 ```
 
-Pass the Webset ID followed by the resource ID to retrieve or cancel a search, retrieve or delete an item, or retrieve, update, cancel or delete an enrichment. Use the search response’s costDollars property to inspect charges when available.
+Pass the Webset ID followed by the resource ID to retrieve or cancel a search, retrieve or delete an item, or retrieve, update, cancel or delete an enrichment. Use the search response’s `costDollars` property to inspect charges when available.
+
+See Exa’s [enrichment formats](https://exa.ai/docs/websets/api/websets/enrichments/create-an-enrichment) to choose what to extract and [item filters](https://exa.ai/docs/websets/api/websets/items/list-all-items-for-a-webset) to limit results to a particular search or import.
 
 ## Import a CSV
 
-Provide the original bytes with a header and at least one nonblank data line. The SDK counts nonblank lines after the header, so keep each record on one line. The upload limit is 50 MiB.
+Provide the original bytes with a header and at least one nonblank data line. The SDK counts nonblank lines after the header, so keep each record on one line. The SDK accepts files up to 50 MiB. See [Create an Import](https://exa.ai/docs/websets/api/imports/create-an-import) for the identifier column and upload requirements.
 
 ```php
 <?php
@@ -88,13 +90,13 @@ $set = $exa->websets->create(new CreateWebset(
 
 Automatic upload uses the configured HTTP client to PUT the bytes to the signed HTTPS URL. Exa credentials and request overrides apply only to registration. If your HTTP client adds its own credentials, scope those to the intended host. Treat upload URLs as secrets.
 
-For manual upload, supply size in bytes and count on CreateImport and omit the CSV bytes. Upload to the returned uploadUrl before uploadValidUntil. Creation returns the registration state. Polling checks every two seconds for up to 30 minutes and throws an ExaException for failed or canceled imports.
+For manual upload, set `size` in bytes and `count` on `CreateImport` and omit the CSV bytes. Upload to the returned `uploadUrl` before `uploadValidUntil`. Creation returns the registration state. Polling checks every two seconds for up to 30 minutes and throws an `ExaException` for failed or canceled imports.
 
-Use get, update and delete with an import ID or iterate over imports with listAll.
+Use `get()`, `update()` and `delete()` with an import ID or iterate over imports with `listAll()`.
 
 ## Schedule recurring searches
 
-Use a Webset monitor to keep the collection up to date. This example appends five matching entities on Monday mornings in Brussels.
+Use a [Webset monitor](https://exa.ai/docs/websets/api/monitors/create-a-monitor) to keep the collection up to date. This example appends five matching entities on Monday mornings in Brussels.
 
 ```php
 <?php
@@ -116,11 +118,11 @@ foreach ($monitors->runs->list($monitor->id)->data as $run) {
 }
 ```
 
-Filter schedules with MonitorPageOptions and websetId. Pass the monitor ID and run ID to runs->get() for one execution. Disable a schedule with UpdateMonitor and MonitorStatus::Disabled or remove it with delete().
+Filter schedules by passing `websetId` to `MonitorPageOptions`. To inspect [monitor runs](https://exa.ai/docs/websets/api/monitors/runs/list-monitor-runs), call `runs->list()` with the monitor ID. Pass both the monitor ID and run ID to `runs->get()` for one execution. Disable a schedule with `UpdateMonitor` and `MonitorStatus::Disabled` or remove it with `delete()`.
 
 ## Read events and inspect webhook deliveries
 
-Replace the URL with a public HTTPS endpoint you control. Store the signing secret returned at creation securely. Avoid logging webhook responses or serializing them into public output.
+Choose the [event types](https://exa.ai/docs/websets/api/events/types) to subscribe to and [create a webhook](https://exa.ai/docs/websets/api/webhooks/create-a-webhook) with a public HTTPS endpoint you control. Store the signing secret securely and [verify incoming signatures](https://exa.ai/docs/websets/api/webhooks/verifying-signatures). Avoid logging webhook responses or serializing them into public output.
 
 ```php
 <?php
@@ -146,4 +148,4 @@ foreach ($sets->webhooks->listAllAttempts($hook->id, $failed) as $attempt) {
 
 Fetch a single event with `events->get($id)`. The `data` property contains the corresponding Webset, search, item, import, monitor or monitor run. Export events and unknown event types retain their original JSON object.
 
-Use `webhooks->listAll()` to find subscriptions. Pass the webhook ID to `get()`, `update()` or `delete()`. For delivery history, `listAttempts()` returns one page and `getAllAttempts()` collects every page.
+Use `webhooks->listAll()` to find subscriptions. Pass the webhook ID to `get()`, `update()` or `delete()`. For [delivery history](https://exa.ai/docs/websets/api/webhooks/attempts/list-webhook-attempts), `listAttempts()` returns one page and `getAllAttempts()` collects every page.
