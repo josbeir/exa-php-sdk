@@ -11,6 +11,9 @@ use Exa\Internal\Poller;
 use Exa\Page;
 use Exa\PageOptions;
 use Exa\Transport\RequestOptions;
+use Exa\Websets\Enrichments\EnrichmentsClient;
+use Exa\Websets\Items\ItemsClient;
+use Exa\Websets\Searches\SearchesClient;
 use Generator;
 
 /**
@@ -19,12 +22,31 @@ use Generator;
 class WebsetsClient
 {
     /**
+     * Manage Webset searches.
+     */
+    public readonly SearchesClient $searches;
+
+    /**
+     * Manage Webset items.
+     */
+    public readonly ItemsClient $items;
+
+    /**
+     * Manage Webset enrichments.
+     */
+    public readonly EnrichmentsClient $enrichments;
+
+    /**
      * @internal
      */
     public function __construct(
         private readonly Api $api,
         private readonly Poller $poller,
-    ) {}
+    ) {
+        $this->searches = new SearchesClient($api);
+        $this->items = new ItemsClient($api);
+        $this->enrichments = new EnrichmentsClient($api);
+    }
 
     public function create(CreateWebset $params, ?RequestOptions $options = null): Webset
     {
