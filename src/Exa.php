@@ -24,6 +24,7 @@ use Exa\Tools\Tools;
 use Exa\Transport\RequestContext;
 use Exa\Transport\RequestOptions;
 use Exa\Transport\Stream;
+use Exa\Websets\WebsetsClient;
 use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface;
 use SensitiveParameter;
@@ -61,6 +62,11 @@ class Exa
      */
     public readonly AnthropicTools $anthropic;
 
+    /**
+     * Build collections of entities with Websets.
+     */
+    public readonly WebsetsClient $websets;
+
     private readonly Api $api;
 
     /**
@@ -74,7 +80,9 @@ class Exa
         $options ??= new ClientOptions();
         $keyProvider = is_string($apiKey) ? $apiKey : Closure::fromCallable($apiKey);
         $this->api = new Api($keyProvider, $options);
-        $this->agent = new AgentClient($this->api, new Poller(defaultTimeoutMs: $options->timeoutMs));
+        $poller = new Poller(defaultTimeoutMs: $options->timeoutMs);
+        $this->agent = new AgentClient($this->api, $poller);
+        $this->websets = new WebsetsClient($this->api, $poller);
         $this->monitors = new MonitorsClient($this->api);
         $this->tools = new Tools($this);
         $this->openai = new OpenAITools($this->tools);

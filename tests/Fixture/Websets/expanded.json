@@ -1,0 +1,25 @@
+{
+  "id": "set",
+  "status": "idle",
+  "metadata": {},
+  "extra": true,
+  "searches": [
+    {"id":"s","status":"completed","count":1,"criteria":[],"scope":[],"exclude":[],"costDollars":{"search":1,"total":1.5}}
+  ],
+  "enrichments": [{"id":"e","status":"completed","options":[]}],
+  "imports": [{"id":"i","status":"completed","count":2}],
+  "monitors": [{"id":"m","status":"enabled","lastRun":{"id":"r","status":"completed"}}],
+  "excludes": [],
+  "items": [
+    {
+      "id": "person",
+      "properties":{"type":"person","person":{"name":"Sam","company":{"name":"Example"}}},
+      "evaluations":[{"satisfied":"yes","references":[{"url":"https://example.test"}]}],
+      "enrichments":[{"enrichmentId":"e","result":["Belgium"],"references":[]}]
+    },
+    {"id":"article","properties":{"type":"article","article":{"title":"Article"}}},
+    {"id":"paper","properties":{"type":"research_paper","researchPaper":{"title":"Research"}}},
+    {"id":"company","properties":{"type":"company","company":{"employees":12}}},
+    {"id":"custom","properties":{"type":"custom","custom":{"author":"Sam"}}}
+  ]
+}

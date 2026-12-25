@@ -44,6 +44,7 @@ export default defineConfig({
         items: [
           { text: 'Run Agent research', link: '/agent' },
           { text: 'Monitor changes', link: '/monitors' },
+          { text: 'Build Websets', link: '/websets' },
           { text: 'Add Exa to a model', link: '/tools' },
         ],
       },

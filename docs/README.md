@@ -8,6 +8,7 @@ Use the community SDK to [search the web](search.md), [extract page contents](co
 | Install the SDK and try it with an API key | [Quickstart](quickstart.md) |
 | Run a multi-step research task | [Agent](agent.md) |
 | Track new results or changes over time | [Monitors](monitors.md) |
+| Build collections of entities | [Websets](websets.md) |
 | Let a model decide when to search | [Tool calling](tools.md) |
 | Read an answer as it arrives | [Streaming](streaming.md) |
 | Configure my HTTP client or page through results | [HTTP and pagination](transport.md) |
