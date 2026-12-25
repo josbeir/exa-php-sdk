@@ -1,0 +1,8 @@
+{
+  "statuses": [
+    { "id": "https://example.test/down", "status": "error", "error": { "httpStatusCode": 503 } },
+    { "id": "https://example.test/future", "status": "error", "error": { "tag": "FUTURE_ERROR" } },
+    { "id": "https://example.test/unknown", "status": "error" },
+    { "status": "error" }
+  ]
+}

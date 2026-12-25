@@ -1,0 +1,10 @@
+{
+  "results": [
+    { "url": "https://example.test/ok", "text": "Readable page" }
+  ],
+  "statuses": [
+    { "id": "https://example.test/ok", "status": "success" },
+    { "id": "https://example.test/gone", "status": "error", "error": { "tag": "CRAWL_HTTP_410" } },
+    { "id": "https://example.test/slow", "status": "error", "error": { "tag": "CRAWL_TIMEOUT" } }
+  ]
+}
