@@ -9,12 +9,12 @@ use JsonSerializable;
 use stdClass;
 
 /**
- * Configure the URL and events for a Search Monitor webhook.
+ * Configure the URL and events for a monitor webhook.
  */
 readonly class Webhook implements JsonSerializable
 {
     /**
-     * Choose where Search Monitor events are delivered.
+     * Choose where monitor events are delivered.
      *
      * @param string $url Destination URL for webhook deliveries.
      * @param list<string>|null $events Event names to receive. Omit for Exa’s default subscriptions.

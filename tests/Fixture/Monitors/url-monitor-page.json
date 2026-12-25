@@ -1,0 +1,7 @@
+{
+  "data": [
+    { "id": "monitor/other", "type": "url", "status": "active", "urls": ["https://example.test/updates"] }
+  ],
+  "hasMore": false,
+  "nextCursor": null
+}

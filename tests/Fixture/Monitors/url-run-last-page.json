@@ -1,0 +1,20 @@
+{
+  "id": "run/one",
+  "monitorId": "monitor/url",
+  "type": "url",
+  "status": "completed",
+  "output": {
+    "results": [
+      {
+        "url": "https://example.test/updates",
+        "statusCode": 503,
+        "fetchedAt": null,
+        "previousFetchedAt": "2026-12-19T08:00:00Z",
+        "hasChange": false,
+        "error": { "tag": "CRAWL_HTTP_503" }
+      }
+    ],
+    "hasMore": false,
+    "nextCursor": null
+  }
+}

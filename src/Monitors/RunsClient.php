@@ -12,12 +12,12 @@ use Exa\Transport\RequestOptions;
 use Generator;
 
 /**
- * Inspect executions of a Search Monitor.
+ * Inspect executions of Search and URL Monitors.
  */
 class RunsClient
 {
     /**
-     * Initialize the Search Monitor runs client.
+     * Initialize the monitor runs client.
      *
      * @internal
      * @param Api $api Shared Exa request transport.
@@ -35,13 +35,39 @@ class RunsClient
      */
     public function get(string $monitorId, string $runId, ?RequestOptions $options = null): MonitorRun
     {
-        $path = '/monitors/' . rawurlencode($monitorId) . '/runs/' . rawurlencode($runId);
-
-        return MonitorRun::fromWire($this->api->json('GET', $path, options: $options));
+        return $this->getRun($monitorId, $runId, options: $options);
     }
 
     /**
-     * List one page of runs for a Search Monitor.
+     * Retrieve a URL Monitor run with a selected page of URL checks.
+     *
+     * @param string $monitorId ID of the URL Monitor.
+     * @param string $runId ID of the run.
+     * @param UrlRunOptions|null $page Filters and pagination for the checks within this run.
+     * @param RequestOptions|null $options Overrides for this API request.
+     */
+    public function getUrl(
+        string $monitorId,
+        string $runId,
+        ?UrlRunOptions $page = null,
+        ?RequestOptions $options = null,
+    ): MonitorRun {
+        return $this->getRun($monitorId, $runId, $page, $options);
+    }
+
+    private function getRun(
+        string $monitorId,
+        string $runId,
+        ?UrlRunOptions $page = null,
+        ?RequestOptions $options = null,
+    ): MonitorRun {
+        $path = '/monitors/' . rawurlencode($monitorId) . '/runs/' . rawurlencode($runId);
+
+        return MonitorRun::fromWire($this->api->json('GET', $path, options: $options, query: $page?->query() ?? []));
+    }
+
+    /**
+     * List one page of runs for a monitor.
      *
      * @param string $monitorId ID of the monitor.
      * @param PageOptions|null $page Starting cursor, page size, and any filters supported by this endpoint.
@@ -62,7 +88,7 @@ class RunsClient
     }
 
     /**
-     * Iterate over runs for a Search Monitor, fetching more pages as needed.
+     * Iterate over runs for a monitor, fetching more pages as needed.
      *
      * @param string $monitorId ID of the monitor.
      * @param PageOptions|null $page Starting cursor, page size, and any filters supported by this endpoint.
@@ -79,7 +105,7 @@ class RunsClient
     }
 
     /**
-     * Collect runs for a Search Monitor across all pages.
+     * Collect runs for a monitor across all pages.
      *
      * @param string $monitorId ID of the monitor.
      * @param PageOptions|null $page Starting cursor, page size, and any filters supported by this endpoint.

@@ -1,0 +1,9 @@
+{
+  "id": "monitor/url",
+  "type": "url",
+  "status": "active",
+  "url": "https://example.test/pricing",
+  "instructions": "Report price changes.",
+  "outputSchema": { "type": "object" },
+  "webhookSecret": "fixture-secret"
+}
