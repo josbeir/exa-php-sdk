@@ -23,7 +23,7 @@ readonly class Run implements JsonSerializable
      * @param string|null $completedAt Completion timestamp, when returned.
      * @param stdClass|null $output Available output, including text, structured data, or grounding.
      * @param stdClass|null $usage Resource usage reported by Exa.
-     * @param stdClass|null $costDollars Cost breakdown in US dollars, when returned.
+     * @param stdClass|null $costDollars Cost breakdown in US dollars, including browse spend when recorded.
      * @param stdClass|null $error Failure details, when returned.
      * @param stdClass $raw Original response object retained for serialization.
      */

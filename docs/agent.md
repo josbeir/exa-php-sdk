@@ -32,6 +32,27 @@ echo $run->id, PHP_EOL;
 
 Read `$run->status` to track progress and `$run->output` for the available output envelope. The [Agent guide](https://exa.ai/docs/agent/quickstart) describes the output shape, effort levels, and optional budget.
 
+## Let Agent use a browser
+
+Set `browse: true` when the task needs live page interactions such as sorting a catalog, filling a search form, or reading a current price. Agent decides when to open a browser. Use `AgentEffort::Auto` or `AgentEffort::Ultra` to enable browsing. Browsing is off by default.
+
+```php
+<?php
+
+use Exa\Agent\AgentEffort;
+use Exa\Agent\CreateRun;
+
+$run = $exa->agent->runs->createAndWait(new CreateRun(
+    query: 'Open the product catalog, filter for laptops under $1,000, and list the current prices.',
+    effort: AgentEffort::Auto,
+    browse: true,
+));
+
+$browseCost = $run->costDollars->browse ?? null;
+```
+
+`costDollars.browse` is present when Exa records browser spend. The amount is in US dollars and is included in `costDollars.total`. See [Agent Browse](https://exa.ai/docs/agent/browse) for supported regions and concurrency limits.
+
 ## Retrieve the result
 
 Choose how your application waits for a result.

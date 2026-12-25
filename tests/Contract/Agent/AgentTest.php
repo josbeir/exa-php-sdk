@@ -21,6 +21,44 @@ use PHPUnit\Framework\TestCase;
 
 final class AgentTest extends TestCase
 {
+    /**
+     * @return iterable<string, array{bool|null}>
+     */
+    public static function browseOptions(): iterable
+    {
+        yield 'default' => [null];
+        yield 'enabled' => [true];
+        yield 'disabled' => [false];
+    }
+
+    #[DataProvider('browseOptions')]
+    public function testBrowseOptionReachesTheAgent(?bool $browse): void
+    {
+        $response = file_get_contents(__DIR__ . '/../../Fixture/Agent/run-queued.json');
+        self::assertIsString($response);
+        $http = new QueueClient()->enqueue($response);
+        $runs = new Exa('key', new ClientOptions(httpClient: $http))->agent->runs;
+
+        $runs->create(new CreateRun('research', effort: AgentEffort::Auto, browse: $browse));
+
+        $request = $http->json();
+        self::assertSame('auto', $request->effort);
+        self::assertSame($browse !== null, property_exists($request, 'browse'));
+        self::assertSame($browse, $request->browse ?? null);
+    }
+
+    public function testBrowseCostIsAvailableOnTheCompletedRun(): void
+    {
+        $response = file_get_contents(__DIR__ . '/../../Fixture/Agent/run-with-browse-cost.json');
+        self::assertIsString($response);
+        $http = new QueueClient()->enqueue($response);
+        $runs = new Exa('key', new ClientOptions(httpClient: $http))->agent->runs;
+
+        $run = $runs->get('run');
+
+        self::assertSame(0.0087, $run->costDollars->browse ?? null);
+    }
+
     public function testRunEndpointsAndEvents(): void
     {
         $http = new QueueClient()
@@ -116,7 +154,9 @@ final class AgentTest extends TestCase
             "data: \"status\":\"running\"}\n\nevent: run.notice\ndata: notice\n\n",
         ]);
         $runs = new Exa('key', new ClientOptions(streamingTransport: $transport))->agent->runs;
-        $events = iterator_to_array($runs->createStream(new CreateRun('research'))->getIterator());
+        $events = iterator_to_array(
+            $runs->createStream(new CreateRun('research', effort: AgentEffort::Ultra, browse: true))->getIterator(),
+        );
         self::assertSame('run.started', $events[0]->event ?? null);
         self::assertSame('running', $events[0]->data->status ?? null);
         self::assertSame('notice', $events[1]->data->value ?? null);
@@ -125,6 +165,7 @@ final class AgentTest extends TestCase
         self::assertSame('1', $events[0]->jsonSerialize()->id ?? null);
         self::assertSame(1, $transport->closeCount);
         self::assertSame('/agent/runs', $transport->request?->getUri()->getPath());
+        self::assertStringContainsString('"browse":true', (string) $transport->request->getBody());
     }
 
     public function testStoredAndLiveEventsExposeTheSameJsonPayloads(): void

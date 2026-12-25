@@ -27,6 +27,7 @@ readonly class CreateRun implements JsonSerializable
      * @param list<stdClass>|null $dataSources Additional data sources.
      * @param ?string $userIdentifier Opaque identifier for the end user.
      * @param list<string> $betas Exa beta tokens.
+     * @param bool|null $browse Allow browser use at auto or ultra effort. Exa disables browsing by default.
      */
     public function __construct(
         public string $query,
@@ -40,6 +41,7 @@ readonly class CreateRun implements JsonSerializable
         public ?array $dataSources = null,
         public ?string $userIdentifier = null,
         public array $betas = [],
+        public ?bool $browse = null,
     ) {}
 
     /**
