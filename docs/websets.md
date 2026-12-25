@@ -117,3 +117,33 @@ foreach ($monitors->runs->list($monitor->id)->data as $run) {
 ```
 
 Filter schedules with MonitorPageOptions and websetId. Pass the monitor ID and run ID to runs->get() for one execution. Disable a schedule with UpdateMonitor and MonitorStatus::Disabled or remove it with delete().
+
+## Read events and inspect webhook deliveries
+
+Replace the URL with a public HTTPS endpoint you control. Store the signing secret returned at creation securely. Avoid logging webhook responses or serializing them into public output.
+
+```php
+<?php
+
+use Exa\Websets\Events\EventPageOptions;
+use Exa\Websets\Events\EventType;
+use Exa\Websets\Webhooks\AttemptPageOptions;
+use Exa\Websets\Webhooks\CreateWebhook;
+
+$sets = $exa->websets;
+$types = [EventType::WebsetIdle, EventType::WebsetItemEnriched];
+$hook = $sets->webhooks->create(new CreateWebhook('https://example.com/events', $types));
+
+foreach ($sets->events->listAll(new EventPageOptions(types: $types)) as $event) {
+    echo $event->id, ' ', $event->type, PHP_EOL;
+}
+
+$failed = new AttemptPageOptions(successful: false);
+foreach ($sets->webhooks->listAllAttempts($hook->id, $failed) as $attempt) {
+    echo $attempt->eventId, ' ', $attempt->responseStatusCode, PHP_EOL;
+}
+```
+
+Fetch a single event with `events->get($id)`. The `data` property contains the corresponding Webset, search, item, import, monitor or monitor run. Export events and unknown event types retain their original JSON object.
+
+Use `webhooks->listAll()` to find subscriptions. Pass the webhook ID to `get()`, `update()` or `delete()`. For delivery history, `listAttempts()` returns one page and `getAllAttempts()` collects every page.

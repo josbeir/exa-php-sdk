@@ -12,10 +12,12 @@ use Exa\Page;
 use Exa\PageOptions;
 use Exa\Transport\RequestOptions;
 use Exa\Websets\Enrichments\EnrichmentsClient;
+use Exa\Websets\Events\EventsClient;
 use Exa\Websets\Imports\ImportsClient;
 use Exa\Websets\Items\ItemsClient;
 use Exa\Websets\Monitors\MonitorsClient;
 use Exa\Websets\Searches\SearchesClient;
+use Exa\Websets\Webhooks\WebhooksClient;
 use Generator;
 
 /**
@@ -49,6 +51,16 @@ class WebsetsClient
     public readonly MonitorsClient $monitors;
 
     /**
+     * Manage Webset events.
+     */
+    public readonly EventsClient $events;
+
+    /**
+     * Manage Webset webhooks.
+     */
+    public readonly WebhooksClient $webhooks;
+
+    /**
      * @internal
      */
     public function __construct(
@@ -60,6 +72,8 @@ class WebsetsClient
         $this->enrichments = new EnrichmentsClient($api);
         $this->imports = new ImportsClient($api, $poller);
         $this->monitors = new MonitorsClient($api);
+        $this->events = new EventsClient($api);
+        $this->webhooks = new WebhooksClient($api);
     }
 
     public function create(CreateWebset $params, ?RequestOptions $options = null): Webset
